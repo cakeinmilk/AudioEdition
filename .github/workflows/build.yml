@@ -117,8 +117,15 @@ jobs:
           mkdir -p dmg
           cp -R dist/AudioEdition.app dmg/
           ln -s /Applications dmg/Applications
-          hdiutil create -volname "AudioEdition" -srcfolder dmg -ov -format UDZO \
-            "dist/AudioEdition-$VERSION-macOS-${{ matrix.arch }}.dmg"
+          # hdiutil sometimes fails with "Resource busy" on GitHub's Macs (macOS is still scanning
+          # the new app), so try a few times.
+          for attempt in 1 2 3 4 5; do
+            hdiutil create -volname "AudioEdition" -srcfolder dmg -ov -format UDZO \
+              "dist/AudioEdition-$VERSION-macOS-${{ matrix.arch }}.dmg" && break
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            echo "hdiutil failed (attempt $attempt of 5); trying again in 15 seconds"
+            sleep 15
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: AudioEdition-macOS-${{ matrix.arch }}

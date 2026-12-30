@@ -243,5 +243,6 @@ Pre-releases get a suffix: `1.0.0a1` (alpha, testing), `1.0.0b1` (beta, trusted 
 | App starts but the logo, icons or user guide are missing | A data file isn't bundled; check `datas=` in `audioedition.spec`. |
 | No sound in preview in the built app | QtMultimedia's FFmpeg plugin wasn't bundled; check the PyInstaller warnings for `multimedia` and add it to `hiddenimports`. |
 | A macOS job is cancelled with "The job was not acquired by Runner … even after multiple attempts" | GitHub had no free Mac of that kind. Nothing is wrong with the build: re-run the failed jobs (**Re-run failed jobs**, or `gh run rerun <run id> --failed`), at a quieter time if need be. The release is only published once every job has passed. |
+| `hdiutil: create failed - Resource busy` | macOS was still busy with the new app. The Disk image step tries five times; if all fail, re-run the failed jobs. |
 | `macos-15-intel` runner not found | GitHub has retired that Intel image. Use whichever Intel macOS runner is current, or drop the Intel build (Apple stopped selling Intel Macs in 2023). |
 | Inno Setup step fails to find `iscc.exe` | Chocolatey's install path changed; update the path in `build.yml`. |
