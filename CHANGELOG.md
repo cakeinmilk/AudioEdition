@@ -3,17 +3,18 @@
 All notable changes to AudioEdition. Versions follow
 [semantic versioning](docs/building-and-releasing.md#versioning).
 
-## Unreleased
+## 1.0.0 — first release (2026-12-30)
+
+The first full release of AudioEdition, and the first one for the Microsoft Store.
 
 ### New
 
-- **Microsoft Store package.** Each Windows build also makes an MSIX for the Microsoft Store, which signs
-  it, so Store copies install without the SmartScreen warning. The GitHub downloads are unchanged.
-  See [Microsoft Store](docs/building-and-releasing.md#microsoft-store).
-
-### Fixed
-
-- In the Store app, **Help › Show Log Files** opens the folder the logs are really in.
+- **Microsoft Store.** AudioEdition is packaged for the Microsoft Store, which signs it, so the Store copy
+  installs without the SmartScreen warning and updates itself. The downloads on the Releases page are
+  unchanged. See [Microsoft Store](docs/building-and-releasing.md#microsoft-store).
+- **Output folder starts in Documents.** Choosing where to export (or which folder to clean up) starts in
+  the last folder used, or in the Documents folder the first time or if that folder has gone (for example
+  a USB stick that has been taken out).
 
 ## 1.0.0a1 — first AudioEdition alpha (2026-12-30)
 

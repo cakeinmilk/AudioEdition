@@ -131,7 +131,8 @@ Double-clicking a track in the running order also plays it.
    automatically, and AudioEdition asks you to confirm if you export an issue number that isn't after the last
    one you exported.
 2. Click **Export tracks…** (or press **Ctrl+E** / **⌘E**).
-3. Choose the folder to export into. **An empty folder is best.**
+3. Choose the folder to export into. **An empty folder is best.** The chooser starts in the last folder
+   you exported to, or in your **Documents** folder the first time.
 4. AudioEdition checks everything first:
    - It **stops** if a file is missing or unreadable, or if exporting would overwrite one of your original
      recordings.

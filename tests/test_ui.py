@@ -362,3 +362,35 @@ def test_about_links_to_rtn_page_and_github(window, monkeypatch):
     assert "https://www.rtn.org.uk/about-us/audioedition" in shown[0]
     assert "https://github.com/cakeinmilk/AudioEdition" in shown[0]
     assert "@" not in shown[0]  # no email address
+
+
+def test_output_folder_starts_in_documents(window, tmp_path, monkeypatch):
+    from audioedition.ui import main_window
+
+    docs = tmp_path / "Documents"
+    docs.mkdir()
+    monkeypatch.setattr(main_window, "documents_dir", lambda: str(docs))
+    started = []
+    monkeypatch.setattr(
+        QFileDialog, "getExistingDirectory", lambda *a, **k: started.append(a[2]) or ""
+    )
+    window.issue.setValue(2866)
+    select(window.source_list, 0)
+    window.add_selected()
+
+    window.settings.last_output_dir = ""
+    window.export()
+    window.settings.last_output_dir = str(tmp_path / "unplugged USB stick")
+    window.export()
+    window.settings.last_output_dir = str(tmp_path)
+    window.export()
+    window.clean_up_folder()
+    assert started == [str(docs), str(docs), str(tmp_path), str(tmp_path)]
+
+
+def test_documents_folder_is_a_full_path():
+    from pathlib import Path
+
+    from audioedition.ui.main_window import documents_dir
+
+    assert Path(documents_dir()).is_absolute()

@@ -18,31 +18,36 @@ KARDS 3.01.
 built in (album prefix, album artist and keep words are settings, asked for before the first export);
 `.audioedition` running orders; settings carried over from KARDS4.
 
-## Next — 1.0 release
+**AudioEdition 1.0.0.** First full release and first Microsoft Store release; choosing an output folder
+starts in Documents. RTN tests it through the Store release.
+
+## Next — 1.0.x
 
 Done in this order. Each step is something people can use.
 
 1. **Compare with KARDS 3.01.** Export one or more real editions with both and compare the output
    folders: file names must match exactly; tags as described in the changelog. Done by someone at RTN who
-   still has 3.01 installed, once 1.0.0a1 has had some use.
+   still has 3.01 installed, once 1.0.0 has had some use.
 2. **More checks before export:** very short or silent tracks, mismatched bitrates or sample rates,
    unusually quiet or loud tracks, very long file names.
 3. **Update check:** on start-up, say when a newer version is available, with a download link. The
    repository is public, so this can read the latest GitHub release. It must be possible to turn off,
-   and the privacy statement must mention it.
-4. **Default output folder** in Settings (today AudioEdition remembers the last one used).
+   and the privacy statement must mention it. Not in the Store app, which the Store keeps up to date.
 
-Also needed before calling it 1.0:
+Still to do:
 
-- [ ] RTN staff use the alpha builds for real editions on their own Windows PCs and Macs.
+- [ ] RTN staff use the Store release for real editions on their own Windows PCs (and the Mac builds on
+      Macs).
 - [ ] Play an exported edition on the equipment/service RTN distributes it with.
 - [x] Album name convention: a prefix followed by the issue number (RTN uses `RTN`, e.g. `RTN2866`).
 - [x] Product name and logo: **AudioEdition**.
 - [x] Where people download it: the [releases page](https://github.com/cakeinmilk/AudioEdition/releases);
       RTN also hands builds to its staff on USB sticks or Google Drive.
-- [ ] **Windows code signing:** apply to [SignPath Foundation](https://signpath.org) for free signing (see
-      [Building and releasing](building-and-releasing.md#code-signing)). Needs a "Code signing policy"
-      section on the project page and two-factor sign-in for the team.
+- [ ] **Microsoft Store:** 1.0.0 submitted for certification; once listed, add it to the README and the
+      user guide.
+- [ ] **Windows code signing:** applied to [SignPath Foundation](https://signpath.org) for free signing
+      (December 2026; see [Building and releasing](building-and-releasing.md#code-signing)). Store copies
+      are already signed by Microsoft.
 - [ ] **Mac code signing:** RTN has applied for Apple's nonprofit fee waiver (December 2026). Once it is
       granted, add signing and notarisation to the build.
 - [ ] Retire KARDS 3.01 at RTN.

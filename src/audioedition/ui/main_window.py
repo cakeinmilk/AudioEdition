@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, QSettings, QSize, Qt, QUrl
+from PySide6.QtCore import QByteArray, QSettings, QSize, QStandardPaths, Qt, QUrl
 from PySide6.QtGui import (
     QAction,
     QCloseEvent,
@@ -686,9 +686,8 @@ class MainWindow(QMainWindow):
             self.issue.setFocus()
             self.issue.selectAll()
             return
-        start = self.settings.last_output_dir or str(Path.home())
         folder = QFileDialog.getExistingDirectory(
-            self, "Choose where to export (an empty folder is best)", start
+            self, "Choose where to export (an empty folder is best)", self._output_start()
         )
         if not folder:
             return
@@ -774,11 +773,18 @@ class MainWindow(QMainWindow):
             self.refresh_source()
             self.update_totals()
 
+    def _output_start(self) -> str:
+        """Where choosing an output folder starts: the last one used if it is still there (a USB
+        stick may have been taken out), otherwise the Documents folder."""
+        last = self.settings.last_output_dir
+        if last and Path(last).is_dir():
+            return last
+        return documents_dir()
+
     def clean_up_folder(self) -> None:
         """Remove macOS hidden files (._*, .DS_Store) from a USB stick or edition folder."""
-        start = self.settings.last_output_dir or str(Path.home())
         folder = QFileDialog.getExistingDirectory(
-            self, "Choose the USB stick or the folder with the edition in it", start
+            self, "Choose the USB stick or the folder with the edition in it", self._output_start()
         )
         if not folder:
             return
@@ -902,6 +908,14 @@ class MainWindow(QMainWindow):
         self._qs().setValue("window/geometry", self.saveGeometry())
         self._save_settings()
         event.accept()
+
+
+def documents_dir() -> str:
+    """The user's Documents folder (wherever Windows or macOS keeps it, e.g. in OneDrive)."""
+    return (
+        QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)
+        or str(Path.home())
+    )
 
 
 def open_folder(path: Path) -> None:
