@@ -6,6 +6,7 @@ to the user.
 
 Log file (audioedition.log) folder:
   Windows  %LOCALAPPDATA%\\Richmond Talking News\\AudioEdition
+           (Store app: %LOCALAPPDATA%\\Packages\\<package family>\\LocalState)
   macOS    ~/Library/Application Support/Richmond Talking News/AudioEdition
 (Help > Show Log Files opens the folder.)
 """
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import faulthandler
 import logging
+import os
 import sys
 import traceback
 from logging.handlers import RotatingFileHandler
@@ -28,10 +30,30 @@ log = logging.getLogger("audioedition")
 _fault_file = None
 
 
+def store_package_family() -> str | None:
+    """The package family name when running as the Microsoft Store (MSIX) app, else None."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+
+    length = ctypes.c_uint32(0)
+    get = ctypes.windll.kernel32.GetCurrentPackageFamilyName
+    if get(ctypes.byref(length), None) != 122:  # ERROR_INSUFFICIENT_BUFFER: there is a package
+        return None
+    name = ctypes.create_unicode_buffer(length.value)
+    return name.value if get(ctypes.byref(length), name) == 0 else None
+
+
 def log_dir() -> Path:
-    path = Path(
-        QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
-    )
+    family = store_package_family()
+    if family:
+        # Windows redirects a Store app's AppData writes to a private copy that Explorer can't
+        # see, so Help > Show Log Files would open an empty folder. LocalState is not redirected.
+        path = Path(os.environ["LOCALAPPDATA"]) / "Packages" / family / "LocalState"
+    else:
+        path = Path(
+            QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
+        )
     path.mkdir(parents=True, exist_ok=True)
     return path
 

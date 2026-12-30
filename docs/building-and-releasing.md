@@ -1,6 +1,7 @@
 # Building and releasing AudioEdition
 
-How the Windows installer and Mac disk images are made, and how to publish a new version.
+How the Windows installer, the Microsoft Store package and the Mac disk images are made, and how to
+publish a new version.
 
 ## Contents
 
@@ -9,8 +10,9 @@ How the Windows installer and Mac disk images are made, and how to publish a new
 3. [Test builds without releasing](#test-builds-without-releasing)
 4. [Building locally](#building-locally)
 5. [Code signing](#code-signing)
-6. [Versioning](#versioning)
-7. [Troubleshooting builds](#troubleshooting-builds)
+6. [Microsoft Store](#microsoft-store)
+7. [Versioning](#versioning)
+8. [Troubleshooting builds](#troubleshooting-builds)
 
 ---
 
@@ -30,12 +32,14 @@ What gets built:
 | --- | --- | --- |
 | `AudioEdition-<version>-Windows-Setup.exe` | Windows 10/11, 64-bit | `windows-latest` |
 | `AudioEdition-<version>-Windows-Portable.zip` | same, no install needed | `windows-latest` |
+| `AudioEdition-<version>-Windows-Store.msix` | for uploading to the [Microsoft Store](#microsoft-store) (not on the Releases page) | `windows-latest` |
 | `AudioEdition-<version>-macOS-AppleSilicon.dmg` | Macs with M-series chips, macOS 13+ | `macos-latest` |
 | `AudioEdition-<version>-macOS-Intel.dmg` | Intel Macs, macOS 13+ | `macos-15-intel` |
 
 The steps for each platform: install dependencies → `packaging/make_icons.py` (icons + Windows version
 info from `logo.svg` and `__version__`) → PyInstaller with `packaging/audioedition.spec` → run the built app's
-[self-test](#the-self-test) → package (Inno Setup on Windows, `hdiutil` on macOS).
+[self-test](#the-self-test) → package (Inno Setup on Windows, `hdiutil` on macOS). On Windows,
+`packaging/make_msix.py` then makes the Store package, and CI installs it and runs the self-test again.
 
 > A full build takes roughly 10 minutes per platform, so it doesn't run on every push. (The repository is
 > public, so GitHub Actions minutes are free.)
@@ -59,6 +63,8 @@ info from `logo.svg` and `__version__`) → PyInstaller with `packaging/audioedi
 7. Edit the release notes if you want to (they start with a list of merged changes), and tell the users.
 8. Before announcing, install it on one Windows PC and one Mac and run through the
    [manual checks](developer-guide.md#testing).
+9. For a final release (not an alpha, beta or release candidate), upload the Store package to
+   [Partner Center](#microsoft-store).
 
 ---
 
@@ -159,10 +165,59 @@ Once Richmond Talking News is a member, to enable signing and notarisation:
   "Code signing policy" section on the project page. The certificate names **SignPath Foundation** as the
   publisher. It covers Windows only.
 - The alternative is a paid certificate from a commercial certificate authority, or Microsoft's cloud
-  signing service.
+  signing service (Azure Artifact Signing, about US$10 a month, which would name Richmond Talking News).
+- Copies installed from the [Microsoft Store](#microsoft-store) are signed by Microsoft, so they never
+  show the warning.
 - Either way, sign `dist\AudioEdition\AudioEdition.exe` and the setup `.exe` in `build.yml` (Inno Setup
   can also call a signing tool itself via its `SignTool` directive). Since 2024 no certificate removes the
   SmartScreen warning straight away: a newly signed file still has to build up reputation.
+
+---
+
+## Microsoft Store
+
+AudioEdition is also packaged for the Microsoft Store, alongside the GitHub releases. The Store signs the
+package itself, free, so people who install from there see no SmartScreen warning and get updates
+automatically. The Setup.exe and portable zip on the Releases page are unchanged.
+
+**The package.** `packaging/make_msix.py` wraps `dist\AudioEdition` (the same PyInstaller build the
+installer uses) in an MSIX: it draws the Start menu and taskbar images from `logo.svg`, writes
+`AppxManifest.xml` (including the `.audioedition` file association), and runs the Windows SDK's MakePri and
+MakeAppx. CI then signs a copy with a throwaway certificate, installs it, runs the self-test inside the
+installed app, and uninstalls it. The unsigned `.msix` is kept as the **AudioEdition-Windows-Store**
+artifact of the Build apps run.
+
+**The Store identity.** `IDENTITY_NAME`, `PUBLISHER` and `PUBLISHER_DISPLAY_NAME` at the top of
+`make_msix.py` must match **Partner Center › Apps and games › AudioEdition › Product management ›
+Product identity** exactly, or the upload is rejected.
+
+**Only final releases.** The Store needs version numbers of four numbers ending in 0 that rise with every
+upload, so `1.0.0` becomes `1.0.0.0`. An alpha such as `1.0.0a2` would also become `1.0.0.0`, so alphas,
+betas and release candidates stay on GitHub.
+
+**Publishing a version:**
+
+1. Tag the release as usual. When **Build apps** finishes, download **AudioEdition-Windows-Store** from
+   the bottom of the run's page and unzip it.
+2. In Partner Center, open AudioEdition, start a new submission (or **Update** the existing one), and
+   under **Packages** upload the `.msix`.
+3. Check **Store listings** (description, screenshots from `docs/images/`), then **Submit for
+   certification**. Microsoft's checks usually take from a few hours to a few days; installed copies
+   update themselves after that.
+
+The first submission also needs **Pricing and availability** (free), **Age ratings** (a questionnaire;
+AudioEdition has no user-generated content or online features), and a **privacy policy** link:
+<https://github.com/cakeinmilk/AudioEdition#privacy>. Partner Center will ask why the app needs the
+`runFullTrust` capability: it is an ordinary desktop app (Python and Qt), not a sandboxed UWP app.
+
+**Where things live in the Store app.** Windows keeps a Store app's files apart from other apps:
+
+- The program is in a read-only folder under `C:\Program Files\WindowsApps`.
+- The log files are in `%LOCALAPPDATA%\Packages\<package family name>\LocalState` (**Help › Show Log
+  Files** opens it).
+- Settings are stored in the app's private copy of the registry. It starts out seeing the settings of an
+  existing AudioEdition or KARDS4 installation, so those carry over; changes made in one copy don't
+  affect the other.
 
 ---
 

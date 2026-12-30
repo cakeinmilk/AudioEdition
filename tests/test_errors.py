@@ -30,3 +30,14 @@ def test_unexpected_errors_are_logged_and_shown(qapp, monkeypatch):
                 root.removeHandler(h)
                 h.close()
         QStandardPaths.setTestModeEnabled(False)
+
+
+def test_not_running_as_store_app():
+    assert errors.store_package_family() is None
+
+
+def test_store_app_logs_go_where_explorer_can_see_them(monkeypatch, tmp_path):
+    monkeypatch.setattr(errors, "store_package_family", lambda: "Example.AudioEdition_abc123")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    expected = tmp_path / "Packages" / "Example.AudioEdition_abc123" / "LocalState"
+    assert errors.log_dir() == expected and expected.is_dir()

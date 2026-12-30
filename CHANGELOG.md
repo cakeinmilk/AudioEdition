@@ -3,6 +3,18 @@
 All notable changes to AudioEdition. Versions follow
 [semantic versioning](docs/building-and-releasing.md#versioning).
 
+## Unreleased
+
+### New
+
+- **Microsoft Store package.** Each Windows build also makes an MSIX for the Microsoft Store, which signs
+  it, so Store copies install without the SmartScreen warning. The GitHub downloads are unchanged.
+  See [Microsoft Store](docs/building-and-releasing.md#microsoft-store).
+
+### Fixed
+
+- In the Store app, **Help › Show Log Files** opens the folder the logs are really in.
+
 ## 1.0.0a1 — first AudioEdition alpha (2026-12-30)
 
 AudioEdition is the new, public name of KARDS4, the running-order app Richmond Talking News built to
