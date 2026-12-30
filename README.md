@@ -6,7 +6,8 @@ player. It runs on **Windows and macOS**.
 
 It is developed by [Richmond Talking News](https://rtn.org.uk), which makes an audio newspaper
 for blind and partially sighted listeners, and is free for any talking newspaper, magazine or other group
-that puts together editions from MP3 recordings.
+that puts together editions from MP3 recordings. Read more on
+[AudioEdition's page at Richmond Talking News](https://www.rtn.org.uk/about-us/audioedition).
 
 ![AudioEdition](docs/images/main-window-light.png)
 

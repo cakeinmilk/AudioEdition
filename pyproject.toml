@@ -18,6 +18,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/cakeinmilk/AudioEdition"
+Website = "https://www.rtn.org.uk/about-us/audioedition"
 Issues = "https://github.com/cakeinmilk/AudioEdition/issues"
 
 [project.optional-dependencies]

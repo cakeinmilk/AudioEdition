@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from audioedition import APP_NAME, HOMEPAGE, ORG_NAME, RESOURCES, __version__
+from audioedition import APP_NAME, HOMEPAGE, ORG_NAME, RESOURCES, WEBSITE, __version__
 from audioedition.core.export import check_export, run_export
 from audioedition.core.macfiles import find_mac_files, remove_files
 from audioedition.core.running_order import (
@@ -887,7 +887,8 @@ class MainWindow(QMainWindow):
             f"<h3>{APP_NAME}</h3><p>Version {__version__}</p>"
             f"<p>Builds running orders of MP3 tracks and exports them numbered and tagged.</p>"
             f"<p>Developed by {ORG_NAME}. Free software under the GNU GPL, version 3 or "
-            f"later.</p><p><a href='{HOMEPAGE}'>{HOMEPAGE}</a></p>",
+            f"later.</p><p><a href='{WEBSITE}'>AudioEdition at Richmond Talking News</a><br>"
+            f"<a href='{HOMEPAGE}'>Source code, releases and issues on GitHub</a></p>",
         )
 
     def _save_settings(self) -> None:

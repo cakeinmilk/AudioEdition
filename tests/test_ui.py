@@ -353,3 +353,12 @@ def test_restore_defaults_keeps_the_tags(window):
     result = dialog.result_settings()
     assert (result.album_prefix, result.album_artist) == ("RTN", "RTN")
     assert result.theme == "system"
+
+
+def test_about_links_to_rtn_page_and_github(window, monkeypatch):
+    shown = []
+    monkeypatch.setattr(QMessageBox, "about", lambda *a: shown.append(a[2]))
+    window.show_about()
+    assert "https://www.rtn.org.uk/about-us/audioedition" in shown[0]
+    assert "https://github.com/cakeinmilk/AudioEdition" in shown[0]
+    assert "@" not in shown[0]  # no email address
