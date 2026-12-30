@@ -32,9 +32,9 @@ STAGE = ROOT / "packaging" / "build" / "msix"
 
 # From Partner Center: Apps and games > AudioEdition > Product management > Product identity.
 # The Store rejects a package whose identity doesn't match these exactly.
-IDENTITY_NAME = "RichmondTalkingNews.AudioEdition"  # TODO: Package/Identity/Name
-PUBLISHER = "CN=00000000-0000-0000-0000-000000000000"  # TODO: Package/Identity/Publisher
-PUBLISHER_DISPLAY_NAME = "Richmond Talking News"  # TODO: Package/Properties/PublisherDisplayName
+IDENTITY_NAME = "cakeinmilk.AudioEdition"  # Package/Identity/Name
+PUBLISHER = "CN=F4DD84C2-EA34-4775-A082-08ADBF5299E1"  # Package/Identity/Publisher
+PUBLISHER_DISPLAY_NAME = "cakeinmilk"  # Package/Properties/PublisherDisplayName
 
 DESCRIPTION = "Build a running order of MP3 tracks and export it, numbered and tagged."
 
