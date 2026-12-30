@@ -25,7 +25,9 @@ that puts together editions from MP3 recordings.
 
 Installers for Windows and macOS are attached to each
 [release](https://github.com/cakeinmilk/AudioEdition/releases). The
-[user guide](docs/user-guide.md#installing-audioedition) explains how to install them.
+[user guide](docs/user-guide.md#installing-audioedition) explains how to install them. Windows releases
+are code-signed through the SignPath Foundation once it has accepted the project (see the
+[code signing policy](#code-signing-policy)).
 
 ## Documentation
 
@@ -53,9 +55,29 @@ pytest                   # run the tests
 
 Please use the [issues page](https://github.com/cakeinmilk/AudioEdition/issues).
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+- **What is signed:** the Windows program (`AudioEdition.exe`) and installer
+  (`AudioEdition-<version>-Windows-Setup.exe`) attached to the
+  [releases](https://github.com/cakeinmilk/AudioEdition/releases), from the first release after SignPath
+  Foundation accepted the project. Earlier releases are unsigned. The Mac apps are signed separately,
+  with Richmond Talking News's own Apple Developer ID once it has one.
+- **How:** every release is built from this repository's source code by GitHub Actions
+  ([build workflow](.github/workflows/build.yml)); nothing built by hand is ever signed.
+- **Team:**
+  - Committers and reviewers: [cakeinmilk](https://github.com/cakeinmilk) (Richmond Talking News).
+    Changes from anyone else, for example pull requests, are reviewed by a committer before they are
+    merged.
+  - Approvers: [cakeinmilk](https://github.com/cakeinmilk). Every signing request is approved by hand.
+- Team members use two-factor authentication for GitHub and SignPath.
+
 ## Privacy
 
-AudioEdition does not send any information to other computers. Your recordings, running orders and
+This program will not transfer any information to other networked systems unless specifically
+requested by the user or the person installing or operating it. Your recordings, running orders and
 settings stay on your own computer.
 
 ## Licence
