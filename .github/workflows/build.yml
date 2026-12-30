@@ -1,0 +1,105 @@
+name: Build apps
+
+# Builds the Windows installer and macOS disk images.
+# - Pushing a tag like v1.0.0 builds them and publishes a GitHub Release.
+# - "Run workflow" on the Actions tab builds them as downloadable artifacts (no release).
+# - Changing anything under packaging/ (or this file) also builds them, to catch breakage.
+
+on:
+  push:
+    tags: ["v*"]
+    branches: ["**"]
+    paths:  # applies to branch pushes only; tag pushes always build
+      - "packaging/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: python packaging/make_icons.py
+      - run: pyinstaller packaging/audioedition.spec --noconfirm
+      # Exercises icons, audio playback, export, the user guide etc. inside the packaged app, so
+      # a Qt library wrongly left out by audioedition.spec fails the build
+      # (see src/audioedition/selftest.py).
+      - name: Self-test the built app
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $p = Start-Process -FilePath dist\AudioEdition\AudioEdition.exe -ArgumentList "--self-test" -PassThru -Wait
+          Get-Content -Encoding utf8 "$env:LOCALAPPDATA\Richmond Talking News\AudioEdition\selftest.txt"
+          if ($p.ExitCode -ne 0) { throw "AudioEdition self-test failed (exit code $($p.ExitCode))" }
+      - name: Installer
+        shell: pwsh
+        run: |
+          $version = Get-Content packaging\build\version.txt
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\iscc.exe" /DAppVersion=$version packaging\audioedition.iss
+          Compress-Archive -Path dist\AudioEdition -DestinationPath "dist\AudioEdition-$version-Windows-Portable.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AudioEdition-Windows
+          path: |
+            dist/*Setup.exe
+            dist/*Portable.zip
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest       # Apple Silicon (M1 and later)
+            arch: AppleSilicon
+          - runner: macos-15-intel     # Older Intel Macs
+            arch: Intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: python packaging/make_icons.py
+      - run: pyinstaller packaging/audioedition.spec --noconfirm
+      - name: Self-test the built app
+        timeout-minutes: 5
+        run: dist/AudioEdition.app/Contents/MacOS/AudioEdition --self-test
+      # Without an Apple Developer ID the app is only ad-hoc signed; see docs/building-and-releasing.md.
+      - name: Disk image
+        run: |
+          VERSION=$(cat packaging/build/version.txt)
+          mkdir -p dmg
+          cp -R dist/AudioEdition.app dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "AudioEdition" -srcfolder dmg -ov -format UDZO \
+            "dist/AudioEdition-$VERSION-macOS-${{ matrix.arch }}.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AudioEdition-macOS-${{ matrix.arch }}
+          path: dist/*.dmg
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          prerelease: ${{ contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') }}
+          generate_release_notes: true

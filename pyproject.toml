@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audioedition"
+description = "Build a running order of MP3 tracks and export it, numbered and tagged - for talking newspapers and other audio editions"
+authors = [{ name = "Richmond Talking News" }]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = [
+    "PySide6>=6.6,<7",
+    "mutagen>=1.47,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/cakeinmilk/AudioEdition"
+Issues = "https://github.com/cakeinmilk/AudioEdition/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-qt>=4.4",
+    "ruff>=0.6",
+    "pyinstaller>=6.10",
+    "pillow>=10",
+]
+
+[project.gui-scripts]
+audioedition = "audioedition.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "audioedition.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+audioedition = ["resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+qt_api = "pyside6"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# SVG path data and Qt stylesheets read better unwrapped.
+"src/audioedition/ui/icons.py" = ["E501"]
+"src/audioedition/ui/theme.py" = ["E501"]
