@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication
 
 from audioedition import APP_NAME, ORG_DOMAIN, ORG_NAME, RESOURCES, __version__
 from audioedition.core.running_order import OPEN_EXTENSIONS
-from audioedition.errors import log, setup_logging
+from audioedition.errors import log, setup_logging, store_package_family
 from audioedition.settings import load_settings, migrate_from_kards4
 from audioedition.ui.main_window import MainWindow
 
@@ -36,8 +36,34 @@ class AudioEditionApplication(QApplication):
         return super().event(e)
 
 
+_preloaded: list = []
+_preload_failures: list[str] = []  # logged once logging is set up
+
+
+def preload_qt_libraries_for_store_app() -> int:
+    """Load the bundled Qt and FFmpeg DLLs up front in the Microsoft Store (MSIX) app.
+
+    Qt loads its SVG and multimedia plugins only when they are first needed, and Windows then
+    looks for the libraries they depend on (Qt6Svg.dll, avcodec-*.dll ...). For a Store app it
+    ignores the folders PyInstaller adds to the search, so the icons, the logo and preview
+    playback would silently fail. A library that is already loaded is always found. Returns how
+    many were loaded (0 outside the Store app)."""
+    if not getattr(sys, "frozen", False) or not store_package_family():
+        return 0
+    import ctypes
+
+    # ctypes loads each with its own folder searched, so they find each other in any order.
+    for dll in sorted((Path(sys._MEIPASS) / "PySide6").glob("*.dll")):
+        try:
+            _preloaded.append(ctypes.WinDLL(str(dll)))
+        except OSError as exc:
+            _preload_failures.append(f"{dll.name}: {exc}")
+    return len(_preloaded)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv if argv is None else argv
+    preload_qt_libraries_for_store_app()
     QCoreApplication.setOrganizationName(ORG_NAME)
     QCoreApplication.setOrganizationDomain(ORG_DOMAIN)
     QCoreApplication.setApplicationName(APP_NAME)
@@ -48,6 +74,10 @@ def main(argv: list[str] | None = None) -> int:
 
     app = AudioEditionApplication(argv)
     setup_logging()
+    if _preloaded or _preload_failures:
+        log.info("Store app: preloaded %d Qt libraries", len(_preloaded))
+    for failure in _preload_failures:
+        log.warning("Could not preload %s", failure)
     app.setWindowIcon(QIcon(str(RESOURCES / "logo.svg")))
 
     if "--self-test" in argv[1:]:

@@ -31,3 +31,27 @@ def test_manifest_is_valid_xml_with_the_store_identity():
     assert identity.get("Publisher") == make_msix.PUBLISHER
     assert identity.get("Version") == "1.2.3.0"
     assert ".audioedition" in make_msix.manifest("1.2.3")
+
+
+def test_dll_preload_does_nothing_outside_the_store_app():
+    from audioedition import app
+
+    assert app.preload_qt_libraries_for_store_app() == 0
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows DLLs")
+def test_store_app_preloads_the_bundled_qt_dlls(monkeypatch, tmp_path):
+    import shutil
+
+    from audioedition import app
+
+    (tmp_path / "PySide6").mkdir()
+    shutil.copy(r"C:\Windows\System32\version.dll", tmp_path / "PySide6" / "version.dll")
+    (tmp_path / "PySide6" / "broken.dll").write_bytes(b"not a DLL")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    monkeypatch.setattr(app, "store_package_family", lambda: "Example.AudioEdition_abc123")
+    monkeypatch.setattr(app, "_preloaded", [])
+    monkeypatch.setattr(app, "_preload_failures", [])
+    assert app.preload_qt_libraries_for_store_app() == 1
+    assert app._preload_failures[0].startswith("broken.dll")
