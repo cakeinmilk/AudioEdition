@@ -33,7 +33,7 @@ What gets built:
 | `AudioEdition-<version>-Windows-Setup.exe` | Windows 10/11, 64-bit | `windows-latest` |
 | `AudioEdition-<version>-Windows-Portable.zip` | same, no install needed | `windows-latest` |
 | `AudioEdition-<version>-Windows-Store.msix` | for uploading to the [Microsoft Store](#microsoft-store) (not on the Releases page) | `windows-latest` |
-| `AudioEdition-<version>-macOS-AppleSilicon.dmg` | Macs with M-series chips, macOS 13+ | `macos-latest` |
+| `AudioEdition-<version>-macOS-AppleSilicon.dmg` | Macs with M-series chips, macOS 13+ | `macos-15` |
 | `AudioEdition-<version>-macOS-Intel.dmg` | Intel Macs, macOS 13+ | `macos-15-intel` |
 
 The steps for each platform: install dependencies → `packaging/make_icons.py` (icons + Windows version
@@ -242,5 +242,6 @@ Pre-releases get a suffix: `1.0.0a1` (alpha, testing), `1.0.0b1` (beta, trusted 
 | Self-test fails | The report in the build log says which check failed. Icons → the SVG plugins; playback → the multimedia plugins or FFmpeg libraries; user guide → the bundled `docs`. Check the spec's `DROP` list and `audioedition.spec: left out …` in the build output. If the app doesn't start at all, run it from a terminal to see the traceback; a missing Python module needs adding to `hiddenimports`. |
 | App starts but the logo, icons or user guide are missing | A data file isn't bundled; check `datas=` in `audioedition.spec`. |
 | No sound in preview in the built app | QtMultimedia's FFmpeg plugin wasn't bundled; check the PyInstaller warnings for `multimedia` and add it to `hiddenimports`. |
+| A macOS job is cancelled with "The job was not acquired by Runner … even after multiple attempts" | GitHub had no free Mac of that kind. Nothing is wrong with the build: re-run the failed jobs (**Re-run failed jobs**, or `gh run rerun <run id> --failed`), at a quieter time if need be. The release is only published once every job has passed. |
 | `macos-15-intel` runner not found | GitHub has retired that Intel image. Use whichever Intel macOS runner is current, or drop the Intel build (Apple stopped selling Intel Macs in 2023). |
 | Inno Setup step fails to find `iscc.exe` | Chocolatey's install path changed; update the path in `build.yml`. |

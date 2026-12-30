@@ -21,7 +21,7 @@ jobs:
       matrix:
         # macOS minutes cost 10x on a private repo, so macOS runs on master and pull requests;
         # Linux and Windows run on every push.
-        os: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/master') && fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
+        os: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/master') && fromJSON('["ubuntu-latest","windows-latest","macos-15"]') || fromJSON('["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     env:
       QT_QPA_PLATFORM: offscreen

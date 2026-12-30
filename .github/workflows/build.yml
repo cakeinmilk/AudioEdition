@@ -91,7 +91,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-latest       # Apple Silicon (M1 and later)
+          # Apple Silicon (M1 and later). Not macos-latest: its machines were often too busy to
+          # start the job at all ("not acquired by Runner"), which blocks the release.
+          - runner: macos-15
             arch: AppleSilicon
           - runner: macos-15-intel     # Older Intel Macs
             arch: Intel
